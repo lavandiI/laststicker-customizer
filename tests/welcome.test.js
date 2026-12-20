@@ -108,6 +108,33 @@ describe('welcome page', () => {
     expect(doc.documentElement.dataset.theme).toBe('dark');
   });
 
+  test('shows only the sticky badge fix when updating from 1.8.0', async () => {
+    const doc = createWelcomeDocument();
+    const info = welcome.initWelcome(
+      doc,
+      '?reason=update&version=1.8.1&previous=1.8.0',
+    );
+    await flush();
+
+    expect(info.version).toBe('1.8.1');
+    expect(doc.getElementById('versionLabel').textContent).toBe('v1.8.1');
+    expect(doc.getElementById('heroVersion').textContent).toBe('в 1.8.1');
+    expect(doc.getElementById('badgeFeature').hidden).toBe(false);
+    expect(doc.getElementById('badgeFeature').textContent).toContain('бейдж');
+    expect(doc.getElementById('reliabilityFeature').hidden).toBe(true);
+    expect(doc.getElementById('highlightFeature').hidden).toBe(true);
+    expect(doc.getElementById('huntFeature').hidden).toBe(true);
+    expect(doc.getElementById('favoriteFeature').hidden).toBe(true);
+    expect(doc.getElementById('themeFeature').hidden).toBe(true);
+    expect(doc.getElementById('scrollFeature').hidden).toBe(true);
+    expect(doc.getElementById('switchFeature').hidden).toBe(true);
+    expect(doc.getElementById('lead').textContent).toContain('бейдж');
+    expect(doc.getElementById('lead').textContent).toContain('главное в 1.8.1');
+    expect(doc.getElementById('previousLabel').textContent).toBe(
+      'Обновление с 1.8.0',
+    );
+  });
+
   test('hides the theme card and shows newer cards for 1.6.1 users', async () => {
     const doc = createWelcomeDocument();
     welcome.initWelcome(

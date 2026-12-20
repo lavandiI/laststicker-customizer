@@ -13,7 +13,7 @@
           <img src="icons/icon48.png" width="40" height="40" alt="" />
           <div class="brand-copy">
             <strong>LastSticker Customizer</strong>
-            <span id="versionLabel">1.8.0</span>
+            <span id="versionLabel">1.8.1</span>
           </div>
         </div>
         <button type="button" class="ghost" id="closeTop">Закрыть</button>
@@ -24,12 +24,13 @@
           <span class="eyebrow" id="eyebrow">Обновление установлено</span>
           <h1>
             Что нового
-            <span class="accent" id="heroVersion">в 1.8.0</span>
+            <span class="accent" id="heroVersion">в 1.8.1</span>
           </h1>
           <p class="lead" id="lead">
-            Индексация больше не теряет прогресс, поиск по форуму листается
-            страницами, а звёздочки в аукционах не грузят список избранного
-            впустую — чтобы сайт был удобнее.
+            Индексация больше не оставляет красный бейдж «!» на иконке: запуск
+            по будильнику и проверка при старте браузера больше не спорят за
+            одну задачу, а завершённая индексация сама снимает бейдж — главное
+            в 1.8.1.
           </p>
           <div class="actions">
             <button type="button" class="button primary" id="openSite">
@@ -111,6 +112,30 @@
         </div>
 
         <div class="features">
+          <article class="feature" id="badgeFeature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.5v5.5" />
+                <path d="M12 16.5h.01" />
+              </svg>
+            </span>
+            <h3>Красный «!» больше не залипает</h3>
+            <p>
+              Бейдж ошибки появлялся, когда автообновление и проверка при старте
+              браузера запускали индексацию одновременно. Теперь запускается
+              одна задача, а завершившаяся индексация сама снимает оставшийся
+              бейдж.
+            </p>
+          </article>
+
           <article class="feature" id="switchFeature">
             <span class="feature-icon" aria-hidden="true">
               <svg
@@ -304,7 +329,7 @@
         <p>
           Данные остаются в вашем браузере. Без аналитики и внешних запросов.
         </p>
-        <span>LastSticker Customizer · <span id="footerVersion">1.8.0</span></span>
+        <span>LastSticker Customizer · <span id="footerVersion">1.8.1</span></span>
       </footer>
     </main>
 

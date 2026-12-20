@@ -174,6 +174,8 @@
     const huntFeature = doc.getElementById('huntFeature');
     const favoriteFeature = doc.getElementById('favoriteFeature');
     const switchFeature = doc.getElementById('switchFeature');
+    const reliabilityFeature = doc.getElementById('reliabilityFeature');
+    const badgeFeature = doc.getElementById('badgeFeature');
 
     const fromOldVersion =
       !previousVersion || compareVersions(previousVersion, '1.6.0') < 0;
@@ -181,6 +183,10 @@
       !previousVersion || compareVersions(previousVersion, '1.6.3') < 0;
     const fromBeforeSwitch =
       !previousVersion || compareVersions(previousVersion, '1.6.1') < 0;
+    // Anyone updating from 1.8.0 has already seen its feature cards: for them
+    // the page is about the 1.8.1 fix only.
+    const fromBeforeBadgeFix =
+      !previousVersion || compareVersions(previousVersion, '1.8.0') < 0;
 
     if (versionLabel) versionLabel.textContent = version ? `v${version}` : '';
     if (heroVersion) heroVersion.textContent = version ? `в ${version}` : '';
@@ -194,19 +200,28 @@
 
     if (lead) {
       const summary =
-        'Индексация больше не теряет прогресс, поиск по форуму листается страницами, ' +
-        'а звёздочки в аукционах не грузят список избранного впустую';
+        'Индексация больше не оставляет красный бейдж «!» на иконке: запуск по будильнику ' +
+        'и проверка при старте браузера больше не спорят за одну задачу, ' +
+        'а завершённая индексация сама снимает бейдж';
       lead.textContent = version
         ? `${summary} — главное в ${version}.`
         : `${summary}.`;
     }
 
-    if (themeFeature) themeFeature.hidden = !fromOldVersion;
-    if (scrollFeature) scrollFeature.hidden = !fromBeforeScroll;
-    if (switchFeature) switchFeature.hidden = !fromBeforeSwitch;
-    if (highlightFeature) highlightFeature.hidden = false;
-    if (huntFeature) huntFeature.hidden = false;
-    if (favoriteFeature) favoriteFeature.hidden = false;
+    if (badgeFeature) badgeFeature.hidden = false;
+    if (themeFeature) {
+      themeFeature.hidden = !(fromOldVersion && fromBeforeBadgeFix);
+    }
+    if (scrollFeature) {
+      scrollFeature.hidden = !(fromBeforeScroll && fromBeforeBadgeFix);
+    }
+    if (switchFeature) {
+      switchFeature.hidden = !(fromBeforeSwitch && fromBeforeBadgeFix);
+    }
+    if (reliabilityFeature) reliabilityFeature.hidden = !fromBeforeBadgeFix;
+    if (highlightFeature) highlightFeature.hidden = !fromBeforeBadgeFix;
+    if (huntFeature) huntFeature.hidden = !fromBeforeBadgeFix;
+    if (favoriteFeature) favoriteFeature.hidden = !fromBeforeBadgeFix;
   }
 
   function initWelcome(doc, search) {
