@@ -62,7 +62,7 @@
 
 ### Chrome Web Store
 
-[Установить из Chrome Web Store](https://chromewebstore.google.com/detail/laststicker-search/gnifahljoihlmlekcmgcoaflchhdicoc). В магазине доступна версия **1.8.0**; версия **1.8.1** выложена в [GitHub Releases](https://github.com/lavandiI/laststicker-customizer/releases/latest) — вручную её можно установить из ZIP.
+[Установить из Chrome Web Store](https://chromewebstore.google.com/detail/laststicker-search/gnifahljoihlmlekcmgcoaflchhdicoc). В магазине доступна версия **1.8.0**; версия **1.8.1** отправлена на проверку в Chrome Web Store и опубликуется автоматически после одобрения. Вручную её уже можно установить из ZIP — она выложена в [GitHub Releases](https://github.com/lavandiI/laststicker-customizer/releases/latest).
 
 ### Вручную из ZIP
 
