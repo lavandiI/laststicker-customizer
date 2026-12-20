@@ -36,6 +36,11 @@ const WELCOME_PENDING_KEY = 'ls_welcome_pending';
 // stopped and restarted mid-job) no longer leaves the panel waiting forever.
 const JOB_RESULT_KEY = 'ls_search_job_result';
 
+// The offscreen document answers a duplicate start with this message. It is not
+// a failure: after a missed run the six-hour alarm and onStartup can fire in the
+// same tick, and the attempt that loses has to leave the winner's job alone.
+const BUSY_MESSAGE = 'Индексация уже выполняется';
+
 let activeJob = null;
 let activeForumJob = null;
 let offscreenCreating = null;
@@ -311,6 +316,12 @@ function setBadgeText(text, color) {
   }
 }
 
+function isBusyError(message) {
+  // The offscreen indexers answer in Russian; the English form is kept for the
+  // Chrome-level error text.
+  return /уже выполняется|already running/i.test(String(message || ''));
+}
+
 function sendToOffscreenOnce(message) {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage({ ...message, target: 'offscreen' }, (response) => {
@@ -444,9 +455,40 @@ async function runAutoIfDue() {
   await startAutoIndex();
 }
 
+// Release the slot a failed start had claimed and report the failure once.
+async function handleStartFailure(job, error) {
+  const message = String((error && error.message) || error || '');
+
+  // A "busy" answer means another job owns the offscreen document. That job
+  // publishes its own progress and clears the badge when it finishes, so this
+  // attempt has to do nothing but let go of its claim: reporting the refusal as
+  // an error is what used to leave "!" on the icon forever, and dropping the
+  // stored record made the running job's finish message unrecognisable.
+  if (isBusyError(message)) {
+    if (activeJob && activeJob.jobId === job.jobId) {
+      activeJob = null;
+    }
+    return message;
+  }
+
+  if (activeJob && activeJob.jobId === job.jobId) {
+    activeJob = null;
+  }
+  await forgetActiveJob();
+
+  if (job.source === 'auto') {
+    await saveAutoError(message);
+  }
+  setBadgeText('!', '#993333');
+
+  return message;
+}
+
 async function startAutoIndex() {
+  // A job recorded before the worker restarted is still running: claiming the
+  // slot again would only earn a "busy" answer from the offscreen document.
+  await ensureJobStateRestored();
   if (activeJob || activeForumJob) return;
-  if (!(await isExtensionEnabled())) return;
 
   const job = {
     jobId: `auto-${Date.now()}`,
@@ -454,35 +496,18 @@ async function startAutoIndex() {
     tabId: null,
   };
 
-  try {
-    await ensureOffscreenDocument();
-    activeJob = { ...job, sendResponse: null };
-    await rememberActiveJob(job);
-    const response = await sendToOffscreen({
-      action: 'startIndex',
-      jobId: job.jobId,
-      source: job.source,
-    });
-    if (response && response.error) {
-      throw new Error(response.error);
-    }
-  } catch (e) {
-    activeJob = null;
-    await forgetActiveJob();
-    await saveAutoError(e.message);
-    setBadgeText('!', '#993333');
-  }
-}
+  // Claim the slot before the first await. Two starters that both got past the
+  // guard used to overwrite each other's job: the loser then wiped the winner's
+  // record and raised an error badge nothing could clear.
+  activeJob = { ...job, sendResponse: null };
 
-async function startOffscreenIndex(job, sendResponse) {
-  if (activeJob || activeForumJob) {
-    sendResponse({ error: 'Индексация уже выполняется' });
+  if (!(await isExtensionEnabled())) {
+    activeJob = null;
     return;
   }
 
   try {
     await ensureOffscreenDocument();
-    activeJob = { ...job, sendResponse };
     await rememberActiveJob(job);
     const response = await sendToOffscreen({
       action: 'startIndex',
@@ -493,13 +518,34 @@ async function startOffscreenIndex(job, sendResponse) {
       throw new Error(response.error);
     }
   } catch (e) {
-    activeJob = null;
-    await forgetActiveJob();
+    await handleStartFailure(job, e);
+  }
+}
 
-    if (job.source === 'auto') {
-      await saveAutoError(e.message);
+async function startOffscreenIndex(job, sendResponse) {
+  await ensureJobStateRestored();
+  if (activeJob || activeForumJob) {
+    sendResponse({ error: BUSY_MESSAGE });
+    return;
+  }
+
+  // Claim the slot before the first await, so two quick clicks cannot start a
+  // second job over the first one (see startAutoIndex).
+  activeJob = { ...job, sendResponse };
+
+  try {
+    await ensureOffscreenDocument();
+    await rememberActiveJob(job);
+    const response = await sendToOffscreen({
+      action: 'startIndex',
+      jobId: job.jobId,
+      source: job.source,
+    });
+    if (response && response.error) {
+      throw new Error(response.error);
     }
-    setBadgeText('!', '#993333');
+  } catch (e) {
+    const message = await handleStartFailure(job, e);
 
     // The offscreen API exists since Chrome 109 and the manifest requires it,
     // so this only happens on a manually downgraded browser.
@@ -507,7 +553,7 @@ async function startOffscreenIndex(job, sendResponse) {
       error:
         e.code === 'OFFSCREEN_UNAVAILABLE'
           ? 'Индексация требует Chrome 109 или новее: обновите браузер'
-          : e.message,
+          : message || BUSY_MESSAGE,
     });
   }
 }
@@ -516,7 +562,19 @@ async function finishOffscreenJob(message) {
   await ensureJobStateRestored();
 
   const job = activeJob;
-  if (!job || job.jobId !== message.jobId) return;
+  if (!job || job.jobId !== message.jobId) {
+    // The record of a running job can still be lost (the worker was stopped in
+    // the middle of a start). The job is over either way, so an error badge it
+    // left behind must not outlive it.
+    if (!activeJob && !activeForumJob) {
+      if (message.result && message.result.error) {
+        setBadgeText('!', '#993333');
+      } else {
+        setBadgeText('');
+      }
+    }
+    return;
+  }
 
   activeJob = null;
   await forgetActiveJob();
@@ -543,8 +601,9 @@ async function finishOffscreenJob(message) {
 }
 
 async function startForumIndex(job, sendResponse) {
+  await ensureJobStateRestored();
   if (activeJob || activeForumJob) {
-    sendResponse({ error: 'Индексация уже выполняется' });
+    sendResponse({ error: BUSY_MESSAGE });
     return;
   }
 
@@ -566,10 +625,20 @@ async function startForumIndex(job, sendResponse) {
 
     sendResponse({ started: true });
   } catch (e) {
-    activeForumJob = null;
-    await forgetActiveJob();
-    setBadgeText('!', '#993333');
-    sendResponse({ error: e.message });
+    const message = String((e && e.message) || e || '');
+
+    if (activeForumJob && activeForumJob.jobId === job.jobId) {
+      activeForumJob = null;
+    }
+
+    // A "busy" answer belongs to the job that already runs: keep its record
+    // and stay silent, exactly like the dialog start.
+    if (!isBusyError(message)) {
+      await forgetActiveJob();
+      setBadgeText('!', '#993333');
+    }
+
+    sendResponse({ error: message });
   }
 }
 
@@ -577,7 +646,11 @@ async function finishForumJob(message) {
   await ensureJobStateRestored();
 
   const job = activeForumJob;
-  if (!job || job.jobId !== message.jobId) return;
+  if (!job || job.jobId !== message.jobId) {
+    // Same self-healing as finishOffscreenJob: a finished job leaves no badge.
+    if (!activeJob && !activeForumJob) setBadgeText('');
+    return;
+  }
 
   activeForumJob = null;
   await forgetActiveJob();
@@ -602,7 +675,9 @@ async function finishForumJob(message) {
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === AUTO_ALARM) {
-    startAutoIndex();
+    // Nothing to await here, and a rejection must not surface as an unhandled
+    // one: the alarm fires again on the next period anyway.
+    startAutoIndex().catch(() => {});
   }
 });
 
