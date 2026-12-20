@@ -1,0 +1,11 @@
+/* LastSticker Customizer - collection table filter */
+
+.ls-customizer-filter {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ls-hunt-hidden {
+  display: none !important;
+}

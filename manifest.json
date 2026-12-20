@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "LastSticker Search",
-  "version": "1.6.4",
+  "name": "LastSticker Customizer",
+  "version": "1.8.1",
   "minimum_chrome_version": "109",
-  "description": "Индексация, поиск и переход к сообщениям в диалогах и на форуме laststicker.ru",
+  "description": "Поиск по диалогам и форуму, тёмная тема, фильтры коллекций и звёздочки избранного на laststicker.ru",
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "scripting",
     "offscreen",
     "alarms"
@@ -59,6 +60,37 @@
       "js": [
         "scroll-widget.js",
         "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://laststicker.ru/cards/*",
+        "http://laststicker.ru/cards/*",
+        "https://www.laststicker.ru/cards/*",
+        "http://www.laststicker.ru/cards/*"
+      ],
+      "css": [
+        "collections-filter.css"
+      ],
+      "js": [
+        "collections-filter.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://laststicker.ru/auction/*",
+        "http://laststicker.ru/auction/*",
+        "https://www.laststicker.ru/auction/*",
+        "http://www.laststicker.ru/auction/*",
+        "https://laststicker.ru/users/auction/*",
+        "http://laststicker.ru/users/auction/*",
+        "https://www.laststicker.ru/users/auction/*",
+        "http://www.laststicker.ru/users/auction/*"
+      ],
+      "js": [
+        "auction-favorites.js"
       ],
       "run_at": "document_idle"
     }

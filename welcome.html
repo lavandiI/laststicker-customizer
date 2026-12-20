@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LastSticker Search — что нового</title>
+    <title>LastSticker Customizer — что нового</title>
     <link rel="stylesheet" href="welcome.css" />
   </head>
   <body>
@@ -12,8 +12,8 @@
         <div class="brand">
           <img src="icons/icon48.png" width="40" height="40" alt="" />
           <div class="brand-copy">
-            <strong>LastSticker Search</strong>
-            <span id="versionLabel">1.6.4</span>
+            <strong>LastSticker Customizer</strong>
+            <span id="versionLabel">1.8.1</span>
           </div>
         </div>
         <button type="button" class="ghost" id="closeTop">Закрыть</button>
@@ -24,12 +24,13 @@
           <span class="eyebrow" id="eyebrow">Обновление установлено</span>
           <h1>
             Что нового
-            <span class="accent" id="heroVersion">в 1.6.4</span>
+            <span class="accent" id="heroVersion">в 1.8.1</span>
           </h1>
           <p class="lead" id="lead">
-            Быстрая прокрутка в начало и в конец страницы, тёмная тема всего
-            сайта и один выключатель для всего расширения — чтобы ничего не
-            пропустить.
+            Индексация больше не оставляет красный бейдж «!» на иконке: запуск
+            по будильнику и проверка при старте браузера больше не спорят за
+            одну задачу, а завершённая индексация сама снимает бейдж — главное
+            в 1.8.1.
           </p>
           <div class="actions">
             <button type="button" class="button primary" id="openSite">
@@ -88,7 +89,7 @@
               <span>Расширение</span>
               <b>Вкл</b>
             </div>
-            <div class="popup-float-sub">Поиск, панель и тема</div>
+            <div class="popup-float-sub">Поиск, фильтры и тема</div>
             <span class="mini-switch" aria-hidden="true"><i></i></span>
           </div>
         </div>
@@ -111,7 +112,31 @@
         </div>
 
         <div class="features">
-          <article class="feature">
+          <article class="feature" id="badgeFeature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.5v5.5" />
+                <path d="M12 16.5h.01" />
+              </svg>
+            </span>
+            <h3>Красный «!» больше не залипает</h3>
+            <p>
+              Бейдж ошибки появлялся, когда автообновление и проверка при старте
+              браузера запускали индексацию одновременно. Теперь запускается
+              одна задача, а завершившаяся индексация сама снимает оставшийся
+              бейдж.
+            </p>
+          </article>
+
+          <article class="feature" id="switchFeature">
             <span class="feature-icon" aria-hidden="true">
               <svg
                 viewBox="0 0 24 24"
@@ -126,8 +151,9 @@
             </span>
             <h3>Один выключатель</h3>
             <p>
-              Выключите расширение — исчезнут панель, индексация и тёмная тема.
-              Иконка в браузере станет чёрной.
+              Выключите расширение — исчезнут панель, индексация, тёмная тема,
+              фильтр коллекций и звёздочки избранного. Иконка в браузере станет
+              чёрной.
             </p>
             <div class="icon-pair">
               <img src="icons/icon32.png" width="32" height="32" alt="" />
@@ -135,6 +161,29 @@
               <img src="icons/black/icon32.png" width="32" height="32" alt="" />
               <span>Выкл</span>
             </div>
+          </article>
+
+          <article class="feature" id="reliabilityFeature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7l7-4z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </span>
+            <h3>Индексация доводится до конца</h3>
+            <p>
+              Если браузер усыпил фоновый процесс, задача восстанавливается, а
+              панель сама показывает итог: прогресс, статистику и ошибки. Индекс
+              больше не упирается в квоту хранилища, поиск по форуму листается
+              страницами, а результаты объявляются скринридером.
+            </p>
           </article>
 
           <article class="feature" id="scrollFeature" hidden>
@@ -194,6 +243,59 @@
             </div>
           </article>
 
+          <article class="feature" id="huntFeature" hidden>
+            <span class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" />
+              </svg>
+            </span>
+            <h3>Фильтр «Я ищу»</h3>
+            <p>
+              В коллекциях появился фильтр по колонке «Ищут». Выберите «Я ищу» —
+              останутся только наклейки, которые ищете вы.
+            </p>
+            <div class="hunt-demo" aria-hidden="true">
+              <span class="hunt-demo-label">Ищут</span>
+              <span class="hunt-demo-select">Я ищу</span>
+              <span class="hunt-demo-count">5 из 244</span>
+            </div>
+          </article>
+
+          <article class="feature" id="favoriteFeature" hidden>
+            <span class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"
+                />
+              </svg>
+            </span>
+            <h3>Звёздочка избранного</h3>
+            <p>
+              В списках аукционов появилась звезда: контурная для обычных лотов,
+              закрашенная для избранных. Работает и в подписках, и у недавно
+              закончившихся лотов.
+            </p>
+            <div class="favorite-demo" aria-hidden="true">
+              <span class="favorite-demo-star">☆</span>
+              <span class="favorite-demo-star filled">★</span>
+              <span>Добавить / убрать</span>
+            </div>
+          </article>
+
           <article class="feature" id="themeFeature">
             <span class="feature-icon" aria-hidden="true">
               <svg
@@ -220,64 +322,18 @@
             </div>
           </article>
 
-          <article class="feature">
-            <span class="feature-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
-                <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
-              </svg>
-            </span>
-            <h3>Экран обновлений</h3>
-            <p>
-              После каждого обновления расширение один раз открывает эту
-              страницу — с новыми функциями и быстрым стартом.
-            </p>
-            <div class="mini-window" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-          </article>
         </div>
-      </section>
-
-      <section class="section steps" aria-labelledby="stepsTitle">
-        <div class="section-head">
-          <span class="eyebrow">Быстрый старт</span>
-          <h2 id="stepsTitle">Три шага</h2>
-        </div>
-        <ol>
-          <li>
-            <b>01</b>
-            <strong>Нажмите на иконку</strong>
-            <span>Откроется компактная панель настроек.</span>
-          </li>
-          <li>
-            <b>02</b>
-            <strong>Включите тему</strong>
-            <span>Выберите палитру и приглушение изображений.</span>
-          </li>
-          <li>
-            <b>03</b>
-            <strong>Выключите всё</strong>
-            <span>Один переключатель убирает панель, тему и индексацию.</span>
-          </li>
-        </ol>
       </section>
 
       <footer class="footer">
         <p>
           Данные остаются в вашем браузере. Без аналитики и внешних запросов.
         </p>
-        <span>LastSticker Search · <span id="footerVersion">1.6.4</span></span>
+        <span>LastSticker Customizer · <span id="footerVersion">1.8.1</span></span>
       </footer>
     </main>
 
-    <script src="welcome.js"></script>
+    <script src="theme-core.js"></script>
+<script src="welcome.js"></script>
   </body>
 </html>

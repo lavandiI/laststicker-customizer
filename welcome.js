@@ -1,4 +1,4 @@
-// LastSticker Search - update welcome page.
+// LastSticker Customizer - update welcome page.
 
 (function (root) {
   'use strict';
@@ -39,9 +39,10 @@
         return chrome.runtime.getManifest().version;
       }
     } catch {
-      // Fall through to the default below.
+      // Fall through to the empty default below.
     }
-    return '1.6.4';
+    // No hardcoded fallback: a stale version in the page is worse than none.
+    return '';
   }
 
   async function loadState() {
@@ -60,8 +61,16 @@
   }
 
   function applyTheme(doc, theme, masterEnabled) {
+    // The stored value can be a legacy record ({mode: 'dark'}), so it goes
+    // through the same normalization the site and the popup use.
+    const core = root.LSTheme;
+    const normalized =
+      core && typeof core.normalizeTheme === 'function'
+        ? core.normalizeTheme(theme)
+        : theme;
+
     const dark = Boolean(
-      masterEnabled !== false && theme && theme.enabled === true,
+      masterEnabled !== false && normalized && normalized.enabled === true,
     );
     doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
   }
@@ -162,17 +171,26 @@
     const themeFeature = doc.getElementById('themeFeature');
     const scrollFeature = doc.getElementById('scrollFeature');
     const highlightFeature = doc.getElementById('highlightFeature');
+    const huntFeature = doc.getElementById('huntFeature');
+    const favoriteFeature = doc.getElementById('favoriteFeature');
+    const switchFeature = doc.getElementById('switchFeature');
+    const reliabilityFeature = doc.getElementById('reliabilityFeature');
+    const badgeFeature = doc.getElementById('badgeFeature');
 
     const fromOldVersion =
       !previousVersion || compareVersions(previousVersion, '1.6.0') < 0;
     const fromBeforeScroll =
       !previousVersion || compareVersions(previousVersion, '1.6.3') < 0;
-    const fromBeforeHighlight =
-      !previousVersion || compareVersions(previousVersion, '1.6.4') < 0;
+    const fromBeforeSwitch =
+      !previousVersion || compareVersions(previousVersion, '1.6.1') < 0;
+    // Anyone updating from 1.8.0 has already seen its feature cards: for them
+    // the page is about the 1.8.1 fix only.
+    const fromBeforeBadgeFix =
+      !previousVersion || compareVersions(previousVersion, '1.8.0') < 0;
 
-    if (versionLabel) versionLabel.textContent = `v${version}`;
-    if (heroVersion) heroVersion.textContent = `в ${version}`;
-    if (footerVersion) footerVersion.textContent = version;
+    if (versionLabel) versionLabel.textContent = version ? `v${version}` : '';
+    if (heroVersion) heroVersion.textContent = version ? `в ${version}` : '';
+    if (footerVersion) footerVersion.textContent = version || '';
 
     if (previousLabel) {
       previousLabel.textContent = previousVersion
@@ -181,24 +199,29 @@
     }
 
     if (lead) {
-      if (fromOldVersion) {
-        lead.textContent =
-          'Быстрая прокрутка в начало и в конец страницы, тёмная тема всего сайта и один выключатель для всего расширения — чтобы ничего не пропустить.';
-      } else if (fromBeforeScroll) {
-        lead.textContent =
-          'Быстрая прокрутка страницы с возможностью отключить её в настройках и один выключатель для всего расширения — чтобы ничего не пропустить.';
-      } else if (fromBeforeHighlight) {
-        lead.textContent =
-          'Найденное сообщение теперь подсвечивается мягким сапфировым акцентом: плавное появление, короткий блик и такое же плавное затухание.';
-      } else {
-        lead.textContent =
-          'Один выключатель для всего расширения, чёрная иконка без поиска и этот экран — чтобы ничего не пропустить.';
-      }
+      const summary =
+        'Индексация больше не оставляет красный бейдж «!» на иконке: запуск по будильнику ' +
+        'и проверка при старте браузера больше не спорят за одну задачу, ' +
+        'а завершённая индексация сама снимает бейдж';
+      lead.textContent = version
+        ? `${summary} — главное в ${version}.`
+        : `${summary}.`;
     }
 
-    if (themeFeature) themeFeature.hidden = !fromOldVersion;
-    if (scrollFeature) scrollFeature.hidden = !fromBeforeScroll;
-    if (highlightFeature) highlightFeature.hidden = !fromBeforeHighlight;
+    if (badgeFeature) badgeFeature.hidden = false;
+    if (themeFeature) {
+      themeFeature.hidden = !(fromOldVersion && fromBeforeBadgeFix);
+    }
+    if (scrollFeature) {
+      scrollFeature.hidden = !(fromBeforeScroll && fromBeforeBadgeFix);
+    }
+    if (switchFeature) {
+      switchFeature.hidden = !(fromBeforeSwitch && fromBeforeBadgeFix);
+    }
+    if (reliabilityFeature) reliabilityFeature.hidden = !fromBeforeBadgeFix;
+    if (highlightFeature) highlightFeature.hidden = !fromBeforeBadgeFix;
+    if (huntFeature) huntFeature.hidden = !fromBeforeBadgeFix;
+    if (favoriteFeature) favoriteFeature.hidden = !fromBeforeBadgeFix;
   }
 
   function initWelcome(doc, search) {
