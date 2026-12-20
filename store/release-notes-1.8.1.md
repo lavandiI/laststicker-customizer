@@ -18,7 +18,9 @@
 ## Файл
 
 - `laststicker-search-1.8.1.zip`
-- Размер и SHA256: см. описание релиза (сборка на Linux, детерминированная).
+- Размер: 477 054 байта
+- SHA256: `A26C121DBE668AB35EB87B19215E20A7E4132D44DD3CAE38D080E16FEAB13083`
+- Сборка GitHub Actions на Linux, детерминированная. Локальный `npm run package` на Windows может отличаться только CRLF/LF и иметь другой SHA — для Chrome Web Store используйте ZIP из релиза `v1.8.1`.
 
 ## Примечание
 
